@@ -201,7 +201,7 @@ $giaHienThi = isset($phongDangSua['GiaChoThue']) ? number_format((float)$phongDa
 
                     <!-- Ảnh chi tiết nhiều góc phòng + Xem trước & Xóa ảnh cũ -->
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold">Ảnh chi tiết các góc phòng (tối đa 5MB/ảnh)</label>
+                        <label class="form-label small fw-semibold">Ảnh chi tiết các góc phòng (giữ Ctrl để chọn nhiều ảnh, tối đa 5MB/ảnh)</label>
                         <input type="file" name="AnhChiTiet[]" id="inputAnhPhu" class="form-control form-control-sm" accept="image/*" multiple>
                         <div id="previewAnhPhu" class="d-flex flex-wrap gap-2 mt-2"></div>
                         <?php if (!empty($dsAnhCu)): ?>
@@ -220,19 +220,16 @@ $giaHienThi = isset($phongDangSua['GiaChoThue']) ? number_format((float)$phongDa
                     </div>
 
                     <div class="mb-3 p-2 bg-light rounded border">
-                        <label class="form-label small fw-semibold text-primary d-block mb-2">
-                            <i class="bi bi-geo-alt-fill"></i> Vị trí phòng trọ trên bản đồ
-                        </label>
-                        <div class="d-flex gap-2 mb-2">
-                            <button type="button" class="btn btn-outline-primary btn-sm flex-grow-1" onclick="timTheoDiaChiNhap()">
-                                <i class="bi bi-search"></i> Định vị theo địa chỉ
-                            </button>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label small fw-semibold text-primary mb-0">
+                                <i class="bi bi-geo-alt-fill"></i> Vị trí phòng trọ trên bản đồ
+                            </label>
                             <button type="button" class="btn btn-outline-danger btn-sm" onclick="tuDinhViGPS()">
-                                <i class="bi bi-crosshair"></i> GPS của tôi
+                                <i class="bi bi-crosshair"></i> Lấy GPS của tôi
                             </button>
                         </div>
                         <div id="geoStatus" class="small text-muted mb-2">
-                            Bấm "Định vị theo địa chỉ", "GPS của tôi" hoặc click/kéo ghim trên bản đồ.
+                            Click trực tiếp lên bản đồ hoặc kéo thả ghim đỏ để chọn vị trí phòng trọ.
                         </div>
                         <div id="mapPicker" style="height: 210px; border-radius: 8px;" class="border mb-2"></div>
                         <div class="row g-2">
@@ -343,51 +340,19 @@ document.getElementById('inputAnhChinh').addEventListener('change', function (e)
     }
 });
 
-const inputAnhPhu = document.getElementById('inputAnhPhu');
-const boxAnhPhu = document.getElementById('previewAnhPhu');
-let gioAnhPhu = new DataTransfer();
-
-inputAnhPhu.addEventListener('change', function (e) {
+document.getElementById('inputAnhPhu').addEventListener('change', function (e) {
+    const box = document.getElementById('previewAnhPhu');
+    box.innerHTML = '';
     Array.from(e.target.files).forEach(file => {
         if (file.type.startsWith('image/')) {
-            gioAnhPhu.items.add(file);
+            const img = document.createElement('img');
+            img.src = URL.createObjectURL(file);
+            img.className = 'rounded border';
+            img.style.cssText = 'height: 65px; width: 85px; object-fit: cover;';
+            box.appendChild(img);
         }
     });
-    inputAnhPhu.files = gioAnhPhu.files;
-    veLaiPreviewAnhPhu();
 });
-
-function veLaiPreviewAnhPhu() {
-    boxAnhPhu.innerHTML = '';
-    Array.from(gioAnhPhu.files).forEach((file, index) => {
-        const wrap = document.createElement('div');
-        wrap.className = 'position-relative';
-
-        const img = document.createElement('img');
-        img.src = URL.createObjectURL(file);
-        img.className = 'rounded border';
-        img.style.cssText = 'height: 65px; width: 85px; object-fit: cover;';
-
-        const btnDel = document.createElement('button');
-        btnDel.type = 'button';
-        btnDel.innerText = '×';
-        btnDel.className = 'btn btn-danger btn-sm position-absolute top-0 end-0 py-0 px-1';
-        btnDel.style.fontSize = '11px';
-        btnDel.onclick = () => {
-            const dtMoi = new DataTransfer();
-            Array.from(gioAnhPhu.files).forEach((f, i) => {
-                if (i !== index) dtMoi.items.add(f);
-            });
-            gioAnhPhu = dtMoi;
-            inputAnhPhu.files = gioAnhPhu.files;
-            veLaiPreviewAnhPhu();
-        };
-
-        wrap.appendChild(img);
-        wrap.appendChild(btnDel);
-        boxAnhPhu.appendChild(wrap);
-    });
-}
 
 const initLat = parseFloat(document.getElementById('viDoInput').value) || 10.776900;
 const initLng = parseFloat(document.getElementById('kinhDoInput').value) || 106.700900;
@@ -413,46 +378,6 @@ marker.on('dragend', function(e) {
     document.getElementById('geoStatus').innerText = "Đã cập nhật tọa độ theo vị trí kéo ghim.";
 });
 
-async function timTheoDiaChiNhap() {
-    const diaChi = document.getElementById('diaChiInput').value.trim();
-    const phuong = document.getElementById('phuongInput').value.trim();
-    const tinh = document.getElementById('tinhInput').value.trim();
-    const status = document.getElementById('geoStatus');
-
-    const fullAddress = [diaChi, phuong, tinh, 'Việt Nam'].filter(Boolean).join(', ');
-    if (!diaChi && !phuong) {
-        status.className = "small text-danger mb-2";
-        status.innerText = "Vui lòng nhập ít nhất Phường/Xã hoặc Số nhà/Tên đường trước khi định vị.";
-        return;
-    }
-
-    status.className = "small text-primary mb-2";
-    status.innerText = "Đang tìm tọa độ cho: " + fullAddress + "...";
-
-    try {
-        let res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(fullAddress)}`);
-        let data = await res.json();
-
-        if ((!data || data.length === 0) && phuong) {
-            const fallbackAddress = [phuong, tinh, 'Việt Nam'].filter(Boolean).join(', ');
-            res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(fallbackAddress)}`);
-            data = await res.json();
-        }
-
-        if (data && data.length > 0) {
-            capNhatGhim(data[0].lat, data[0].lon, 16);
-            status.className = "small text-success mb-2";
-            status.innerText = "Đã tìm thấy vị trí. Bạn có thể kéo nhẹ ghim cho khớp vị trí thực tế.";
-        } else {
-            status.className = "small text-danger mb-2";
-            status.innerText = "Không tìm thấy địa chỉ. Vui lòng click chọn trực tiếp trên bản đồ.";
-        }
-    } catch (err) {
-        status.className = "small text-danger mb-2";
-        status.innerText = "Lỗi kết nối bản đồ. Vui lòng click chọn trực tiếp trên bản đồ.";
-    }
-}
-
 function tuDinhViGPS() {
     const status = document.getElementById('geoStatus');
     if (!navigator.geolocation) {
@@ -470,7 +395,7 @@ function tuDinhViGPS() {
         },
         () => {
             status.className = "small text-danger mb-2";
-            status.innerText = "Không lấy được GPS. Vui lòng dùng nút 'Định vị theo địa chỉ'.";
+            status.innerText = "Không lấy được GPS. Vui lòng click chọn trực tiếp trên bản đồ.";
         }
     );
 }

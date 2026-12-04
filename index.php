@@ -253,21 +253,13 @@ require_once 'includes/header.php';
                 </div>
             </div>
 
-            <!-- BẢN ĐỒ TƯƠNG TÁC CHỌN TÂM BÁN KÍNH & TÌM ĐỊA ĐIỂM -->
+            <!-- BẢN ĐỒ TƯƠNG TÁC CHỌN TÂM BÁN KÍNH -->
             <div class="collapse show mt-3" id="collapseMapBox">
                 <div class="p-3 bg-light rounded border">
-                    <div class="mb-2">
-                        <div class="input-group input-group-sm">
-                            <span class="input-group-text bg-white"><i class="bi bi-pin-map-fill text-danger"></i></span>
-                            <input type="text" id="mapPlaceInput" class="form-control" placeholder="Nhập địa điểm, trường học, chợ hoặc tuyến đường để đặt tâm tìm kiếm..." onkeydown="if(event.key==='Enter'){event.preventDefault(); timDiaDiemTrenBanDo();}">
-                            <button type="button" class="btn btn-danger fw-semibold" onclick="timDiaDiemTrenBanDo()">Tìm trên bản đồ</button>
-                        </div>
-                    </div>
-
                     <div id="gpsStatus" class="small text-muted mb-2">
                         <?= $coBanKinh
                             ? "Đang lọc trong bán kính {$banKinh} km quanh tâm đã chọn. Click điểm khác trên bản đồ để thay đổi."
-                            : "Nhập địa điểm ở trên hoặc click trực tiếp lên bản đồ để chọn tâm tìm kiếm theo bán kính." ?>
+                            : "Bấm nút Định vị hoặc click trực tiếp lên bản đồ để chọn tâm tìm kiếm theo bán kính." ?>
                     </div>
 
                     <div id="mapSearch" style="height: 320px; border-radius: 8px;" class="border"></div>
@@ -415,7 +407,7 @@ function datTamBanKinh(lat, lng, moTa = '') {
             datTamBanKinh(pos.lat, pos.lng);
         });
     }
-    centerMarker.bindPopup(`<b>Tâm tìm kiếm</b><br>${moTa || lat.toFixed(5) + ', ' + lng.toFixed(5)}`).openPopup();
+centerMarker.bindPopup(`<b>Tâm tìm kiếm</b><br>${moTa || lat.toFixed(5) + ', ' + lng.toFixed(5)}`).openPopup();
 
     capNhatVongTronBanKinh();
     const km = radiusSelect.value;
@@ -472,30 +464,6 @@ if (!hasCenter && boundsGroup.length > 1) {
     mapSearch.fitBounds(boundsGroup, { padding: [30, 30] });
 }
 
-async function timDiaDiemTrenBanDo() {
-    const query = document.getElementById('mapPlaceInput').value.trim();
-    const status = document.getElementById('gpsStatus');
-    if (!query) {
-        status.innerText = "Vui lòng nhập địa điểm cần tìm.";
-        return;
-    }
-    status.innerText = `Đang tìm vị trí "${query}"...`;
-    try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query + ', Việt Nam')}`);
-        const data = await res.json();
-        if (data && data.length > 0) {
-            const lat = parseFloat(data[0].lat);
-            const lng = parseFloat(data[0].lon);
-            mapSearch.setView([lat, lng], 15);
-            datTamBanKinh(lat, lng, query);
-        } else {
-            status.innerText = `Không tìm thấy "${query}". Vui lòng thử từ khóa khác hoặc click trực tiếp lên bản đồ.`;
-        }
-    } catch (e) {
-        status.innerText = "Lỗi kết nối bản đồ. Vui lòng click trực tiếp lên bản đồ.";
-    }
-}
-
 function layViTriHienTai() {
     const status = document.getElementById('gpsStatus');
     if (!navigator.geolocation) {
@@ -511,7 +479,7 @@ function layViTriHienTai() {
             datTamBanKinh(lat, lng, 'Vị trí hiện tại');
         },
         () => {
-            status.innerText = "Không thể định vị tự động. Vui lòng nhập địa điểm hoặc chọn trực tiếp trên bản đồ.";
+            status.innerText = "Không thể định vị tự động. Vui lòng click chọn trực tiếp trên bản đồ.";
         }
     );
 }
