@@ -7,7 +7,7 @@ $host = '127.0.0.1';
 $dbname = 'ql_nhatro';
 $username = 'root';
 $password = '';
-$ports = [3309, 3306]; // Tự động thử cổng 3309 trước, nếu không có thì chuyển sang 3306
+$ports = [3306, 3309, 3307, 3308];
 
 $pdo = null;
 foreach ($ports as$port) {
