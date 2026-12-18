@@ -1,4 +1,5 @@
 <?php
+ob_start();
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -22,7 +23,7 @@ function formatTien($soTien) {
 function getAnhPhong($tenAnh) {
     $duongDan = __DIR__ . '/../uploads/' . $tenAnh;
     if (!empty($tenAnh) && $tenAnh !== 'default.jpg' && file_exists($duongDan)) {
-        return 'uploads/' . htmlspecialchars($tenAnh);
+        return 'uploads/' . rawurlencode($tenAnh);
     }
     return 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80';
 }

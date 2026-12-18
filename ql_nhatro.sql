@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS `danhgia` (
   PRIMARY KEY (`MaDanhGia`),
   KEY `FK_DanhGia_PhongTro` (`MaPhong`),
   KEY `FK_DanhGia_NguoiThue` (`MaNguoiThue`)
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;;
 
 --
 -- Đang đổ dữ liệu cho bảng `danhgia`
@@ -171,7 +171,7 @@ INSERT INTO `phongtro` (`MaPhong`, `TieuDe`, `MoTa`, `GiaChoThue`, `DienTich`, `
 (1, 'Phòng trọ mới xây sát ĐH Công Nghệ Sài Gòn (STU), có gác lửng', 'Phòng sạch sẽ, giờ giấc tự do, wifi tốc độ cao, camera an ninh 24/7, cách cổng trường STU 300m.', 2800000, 22, '180 Cao Lỗ', 'Phường Chánh Hưng', 'TP. Hồ Chí Minh', 10.73815000, 106.67782000, 'default.jpg', 1, 0, 2, '2026-11-29 20:21:10'),
 (2, 'Ký túc xá cao cấp máy lạnh bao điện nước gần Phạm Hùng', 'Giường tầng có rèm che riêng tư, tủ đồ khóa từ, máy giặt sân thượng miễn phí.', 1600000, 30, '245 Phạm Hùng', 'Phường Chánh Hưng', 'TP. Hồ Chí Minh', 10.73540000, 106.67450000, 'default.jpg', 1, 0, 2, '2026-11-29 20:21:10'),
 (3, 'Phòng ban công thoáng mát trung tâm Quận 5 gần ĐH Sài Gòn', 'Nằm ngay trục đường Nguyễn Trãi, tiện di chuyển qua Q1, Q10. Có chỗ để xe tầng trệt.', 3500000, 25, '312 Nguyễn Trãi', 'Phường An Đông', 'TP. Hồ Chí Minh', 10.75680000, 106.67520000, 'default.jpg', 1, 0, 3, '2026-11-29 20:21:10'),
-(4, 'Căn hộ mini full nội thất Quận 1 (Đang chờ Admin duyệt)', 'Đầy đủ máy lạnh, tủ lạnh, nệm, bếp từ. Phù hợp ở 2 người.', 5200000, 28, '45 Nguyễn Thị Minh Khai', 'Phường Sài Gòn', 'TP. Hồ Chí Minh', 10.78510000, 106.70030000, 'default.jpg', 1, 0, 3, '2026-11-29 20:21:10'),
+(4, 'Căn hộ mini full nội thất Quận 1 ', 'Đầy đủ máy lạnh, tủ lạnh, nệm, bếp từ. Phù hợp ở 2 người.', 5200000, 28, '45 Nguyễn Thị Minh Khai', 'Phường Sài Gòn', 'TP. Hồ Chí Minh', 10.78510000, 106.70030000, 'default.jpg', 1, 0, 3, '2026-11-29 20:21:10'),
 (5, 'Phòng trọ sinh viên giá rẻ gần ĐH Bách Khoa Hà Nội', 'An ninh tốt, gần chợ Bách Khoa, điện 3.5k/số, nước 80k/người.', 2200000, 18, 'Ngõ 40 Tạ Quang Bửu', 'Phường Bạch Mai', 'Hà Nội', 21.00420000, 105.84650000, 'default.jpg', 1, 0, 2, '2026-11-29 20:21:10'),
 (6, 'Phòng trọ view biển Sơn Trà gần ĐH Kinh Tế Đà Nẵng', 'Phòng mới sơn sửa, thoáng gió biển, miễn phí gửi xe.', 2000000, 20, '112 Ngô Quyền', 'Phường An Hải', 'Đà Nẵng', 16.07150000, 108.23410000, 'default.jpg', 1, 0, 3, '2026-11-29 20:21:10'),
 (7, 'trọ 1', '', 20000000, 200, '393 ụ cây', 'Phường Chánh Hưng', 'TP. Hồ Chí Minh', 10.73800000, 106.67780000, 'default.jpg', 1, 0, 7, '2026-11-29 21:04:27'),

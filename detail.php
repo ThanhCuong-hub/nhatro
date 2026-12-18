@@ -34,6 +34,11 @@ if (isset($_GET['action']) && $_GET['action'] === 'toggle_save') {
 // Xử lý gửi Đánh giá & Bình luận
 $thongBao = '';
 $loi = '';
+
+if (isset($_GET['danhgia']) && $_GET['danhgia'] === 'ok') {
+    $thongBao = "Cảm ơn bạn đã gửi đánh giá cho phòng trọ này!";
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['gui_danh_gia'])) {
     if (!isset($_SESSION['user']) || $_SESSION['user']['VaiTro'] != 0) {
         $loi = "Chỉ tài khoản Người đi thuê mới được phép đánh giá!";
@@ -47,7 +52,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['gui_danh_gia'])) {
         } else {
             $ins = $pdo->prepare("INSERT INTO DANHGIA (MaPhong, MaNguoiThue, DiemSao, BinhLuan) VALUES (?, ?, ?, ?)");
             $ins->execute([$maPhong, $_SESSION['user']['MaND'], $diemSao, $binhLuan]);
-            $thongBao = "Cảm ơn bạn đã gửi đánh giá cho phòng trọ này!";
+            header("Location: detail.php?id=$maPhong&danhgia=ok");
+            exit;
         }
     }
 }

@@ -443,17 +443,24 @@ if (hasCenter) {
     datTamBanKinh(initLat, initLng, 'Vị trí đang lọc');
 }
 
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+    }
+    
 const boundsGroup = [];
 if (hasCenter) boundsGroup.push([initLat, initLng]);
 
 phongMarkers.forEach(p => {
     const m = L.marker([p.lat, p.lng]).addTo(mapSearch);
     const distBadge = p.dist !== null ? `<br><span class="badge bg-warning text-dark">Cách tâm ${p.dist} km</span>` : '';
+    
     m.bindPopup(`
         <div style="min-width:180px">
-            <strong class="d-block mb-1">${p.title}</strong>
-            <span class="text-danger fw-bold">${p.price}</span>${distBadge}
-            <div class="small text-muted mt-1">${p.address}</div>
+            <strong class="d-block mb-1">${escapeHtml(p.title)}</strong>
+            <span class="text-danger fw-bold">${escapeHtml(p.price)}</span>${distBadge}
+            <div class="small text-muted mt-1">${escapeHtml(p.address)}</div>
             <a href="detail.php?id=${p.id}" class="btn btn-primary btn-sm text-white w-100 mt-2">Xem chi tiết</a>
         </div>
     `);
